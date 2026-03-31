@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>25:00 - 뽀모도로</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app-container">
+    <!-- 타이머 영역 -->
+    <main class="timer-section">
+        <!-- 모드 탭 -->
+        <div class="mode-tabs">
+            <button class="mode-tab active" data-mode="POMODORO">뽀모도로</button>
+            <button class="mode-tab" data-mode="SHORT_BREAK">짧은 휴식</button>
+            <button class="mode-tab" data-mode="LONG_BREAK">긴 휴식</button>
+        </div>
+
+        <!-- 원형 프로그래스 + 타이머 -->
+        <div class="timer-display">
+            <svg class="progress-ring" viewBox="0 0 200 200">
+                <circle class="progress-ring__bg" cx="100" cy="100" r="90" />
+                <circle class="progress-ring__circle" cx="100" cy="100" r="90" />
+            </svg>
+            <div class="timer-text" id="timerText">25:00</div>
+        </div>
+
+        <!-- 컨트롤 -->
+        <div class="timer-controls">
+            <button class="btn btn-primary" id="startStopBtn">START</button>
+        </div>
+
+        <!-- 세션 카운터 -->
+        <div class="session-counters">
+            <span class="counter" id="pomodoroCounter">뽀모도로 (0)</span>
+            <span class="counter" id="shortBreakCounter">짧은 휴식 (0)</span>
+            <span class="counter" id="longBreakCounter">긴 휴식 (0)</span>
+        </div>
+
+        <!-- 세션 재시작 -->
+        <button class="btn btn-secondary" id="resetBtn">세션 재시작</button>
+
+        <!-- 알림 토스트 -->
+        <div class="toast" id="toast"></div>
+    </main>
+
+    <!-- 작업 패널 -->
+    <aside class="task-panel">
+        <h2 class="task-header">Tasks <span id="taskCount">0</span></h2>
+        <ul class="task-list" id="taskList"></ul>
+        <button class="btn btn-add-task" id="addTaskBtn">+ Add another task</button>
+        <button class="btn btn-clear-completed" id="clearCompletedBtn">완료된 작업 모두 삭제</button>
+    </aside>
+</div>
+
+<!-- 설정 모달 -->
+<div class="settings-overlay" id="settingsOverlay">
+    <div class="settings-panel">
+        <h2>설정</h2>
+        <form id="settingsForm">
+            <div class="setting-group">
+                <label>뽀모도로 (분)</label>
+                <input type="number" id="settingPomodoro" min="1" max="120" value="25">
+            </div>
+            <div class="setting-group">
+                <label>짧은 휴식 (분)</label>
+                <input type="number" id="settingShortBreak" min="1" max="120" value="5">
+            </div>
+            <div class="setting-group">
+                <label>긴 휴식 (분)</label>
+                <input type="number" id="settingLongBreak" min="1" max="120" value="15">
+            </div>
+            <div class="setting-group">
+                <label>긴 휴식 간격</label>
+                <input type="number" id="settingInterval" min="1" max="10" value="4">
+            </div>
+            <div class="setting-group toggle-group">
+                <label>휴식 자동 시작</label>
+                <input type="checkbox" id="settingAutoBreak">
+            </div>
+            <div class="setting-group toggle-group">
+                <label>뽀모도로 자동 시작</label>
+                <input type="checkbox" id="settingAutoPomodoro">
+            </div>
+            <div class="setting-actions">
+                <button type="submit" class="btn btn-primary">저장</button>
+                <button type="button" class="btn btn-secondary" id="settingsCloseBtn">취소</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<button class="btn btn-settings" id="settingsBtn">⚙ 설정</button>
+
+<!-- 초기 데이터 -->
+<script th:inline="javascript">
+    window.__SESSION__ = /*[[${timerSession}]]*/ {};
+    window.__SETTINGS__ = /*[[${timerSettings}]]*/ {};
+</script>
+<script src="/js/timer.js"></script>
+</body>
+</html>

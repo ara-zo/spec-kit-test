@@ -1,0 +1,340 @@
+/* === 기본 리셋 === */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #ba4949;
+    color: #fff;
+    min-height: 100vh;
+    transition: background-color 0.5s ease;
+}
+
+/* === 모드별 색상 === */
+body.mode-pomodoro { background-color: #ba4949; }
+body.mode-short-break { background-color: #38858a; }
+body.mode-long-break { background-color: #397097; }
+
+/* === 레이아웃 === */
+.app-container {
+    display: flex;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    gap: 40px;
+    min-height: 100vh;
+}
+
+.timer-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+}
+
+/* === 모드 탭 === */
+.mode-tabs {
+    display: flex;
+    gap: 8px;
+}
+
+.mode-tab {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s;
+}
+
+.mode-tab.active {
+    background: rgba(255, 255, 255, 0.3);
+    font-weight: bold;
+}
+
+/* === 타이머 표시 === */
+.timer-display {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.progress-ring {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.progress-ring__bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.2);
+    stroke-width: 6;
+}
+
+.progress-ring__circle {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 6;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.5s ease;
+}
+
+.timer-text {
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    z-index: 1;
+}
+
+/* === 버튼 === */
+.btn {
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 12px 32px;
+    transition: transform 0.1s, opacity 0.2s;
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+    background: #fff;
+    color: #ba4949;
+    font-size: 22px;
+    font-weight: 700;
+    padding: 16px 64px;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+}
+
+body.mode-short-break .btn-primary { color: #38858a; }
+body.mode-long-break .btn-primary { color: #397097; }
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-size: 14px;
+    padding: 8px 24px;
+}
+
+.btn-settings {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+/* === 세션 카운터 === */
+.session-counters {
+    display: flex;
+    gap: 16px;
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+.counter {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 4px 12px;
+    border-radius: 12px;
+}
+
+/* === 토스트 === */
+.toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: rgba(0, 0, 0, 0.85);
+    color: #fff;
+    padding: 16px 32px;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: transform 0.3s ease;
+    z-index: 1000;
+    white-space: nowrap;
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* === 작업 패널 === */
+.task-panel {
+    width: 300px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.task-header {
+    font-size: 18px;
+    font-weight: 600;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.task-header span {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 10px 12px;
+    border-radius: 6px;
+}
+
+.task-item.completed .task-name {
+    text-decoration: line-through;
+    opacity: 0.5;
+}
+
+.task-checkbox {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #fff;
+}
+
+.task-name { flex: 1; font-size: 14px; }
+
+.task-delete {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px 6px;
+}
+
+.task-delete:hover { color: #fff; }
+
+.btn-add-task {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    border: 2px dashed rgba(255, 255, 255, 0.3);
+    padding: 10px;
+    font-size: 14px;
+    text-align: center;
+}
+
+.btn-clear-completed {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.7);
+    border: none;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+/* === 설정 패널 === */
+.settings-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+}
+
+.settings-overlay.show { display: flex; }
+
+.settings-panel {
+    background: #fff;
+    color: #333;
+    border-radius: 12px;
+    padding: 32px;
+    width: 360px;
+    max-width: 90vw;
+}
+
+.settings-panel h2 {
+    margin-bottom: 20px;
+    font-size: 20px;
+}
+
+.setting-group {
+    margin-bottom: 16px;
+}
+
+.setting-group label {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.setting-group input[type="number"] {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+.toggle-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.toggle-group label { margin-bottom: 0; }
+
+.toggle-group input[type="checkbox"] {
+    width: 44px;
+    height: 24px;
+    cursor: pointer;
+}
+
+.setting-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.setting-actions .btn {
+    flex: 1;
+    text-align: center;
+}
+
+.setting-actions .btn-primary {
+    background: #ba4949;
+    color: #fff;
+    font-size: 16px;
+    padding: 12px;
+}
+
+.setting-actions .btn-secondary {
+    background: #eee;
+    color: #333;
+}

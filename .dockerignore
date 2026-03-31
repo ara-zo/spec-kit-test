@@ -1,0 +1,15 @@
+.git/
+.gradle/
+build/
+.idea/
+*.iml
+*.iws
+*.ipr
+.kotlin/
+specs/
+.specify/
+.claude/
+.env*
+*.log
+*.md
+!README.md
