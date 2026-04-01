@@ -52,6 +52,7 @@ class TaskService(
         val task = taskRepository.findFirstByStrikethroughFalseAndCompletedFalseOrderByDisplayOrderAsc()
             ?: return null
         task.strikethrough = true
+        task.completed = true
         taskRepository.save(task)
         return task.toResponse()
     }
@@ -61,6 +62,7 @@ class TaskService(
         val task = taskRepository.findById(id)
             .orElseThrow { NoSuchElementException("작업을 찾을 수 없습니다: id=$id") }
         task.strikethrough = !task.strikethrough
+        task.completed = task.strikethrough
         taskRepository.save(task)
         return task.toResponse()
     }

@@ -74,6 +74,7 @@ class TaskServiceTest {
         val result = service.strikethroughNextTask()
         assertEquals("작업 A", result?.name)
         assertTrue(result?.strikethrough ?: false)
+        assertTrue(result?.completed ?: false)
     }
 
     @Test
@@ -115,13 +116,15 @@ class TaskServiceTest {
     @Test
     fun `취소선을 토글할 수 있다`() {
         val task = service.addTask("작업 A")
-        service.strikethroughNextTask() // 취소선 적용
+        service.strikethroughNextTask() // 취소선 + 체크 적용
 
         val toggled = service.toggleStrikethrough(task.id)
         assertFalse(toggled.strikethrough)
+        assertFalse(toggled.completed)
 
         val toggledBack = service.toggleStrikethrough(task.id)
         assertTrue(toggledBack.strikethrough)
+        assertTrue(toggledBack.completed)
     }
 
     // === 002: 취소선 작업 자동 삭제 테스트 ===
