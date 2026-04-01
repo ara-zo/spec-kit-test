@@ -19,7 +19,8 @@ import java.time.LocalDateTime
 class PomodoroSessionService(
     private val sessionRepository: PomodoroSessionRepository,
     private val historyRepository: SessionHistoryRepository,
-    private val settingsService: SettingsService
+    private val settingsService: SettingsService,
+    private val taskService: TaskService
 ) {
 
     private val log = LoggerFactory.getLogger(javaClass)
@@ -132,6 +133,16 @@ class PomodoroSessionService(
             TimerMode.LONG_BREAK -> "긴 휴식 완료! 뽀모도로를 시작합니다"
         }
 
+        // 뽀모도로 완료 시 작업 취소선 적용
+        val strikethroughTask = if (previousMode == TimerMode.POMODORO) {
+            taskService.strikethroughNextTask()
+        } else null
+
+        // 긴 휴식 전환 시 취소선 작업 자동 삭제 및 요약 생성
+        val completedTasksSummary = if (nextMode == TimerMode.LONG_BREAK) {
+            taskService.deleteStrikethroughTasks(session.pomodoroCount)
+        } else null
+
         log.info("세션 완료: {} → {}, pomodoroCount={}, cyclePosition={}",
             previousMode, nextMode, session.pomodoroCount, session.currentCyclePosition)
 
@@ -150,7 +161,9 @@ class PomodoroSessionService(
                 message = notificationMessage,
                 previousMode = previousMode.name,
                 nextMode = nextMode.name
-            )
+            ),
+            strikethroughTask = strikethroughTask,
+            completedTasksSummary = completedTasksSummary
         )
     }
 

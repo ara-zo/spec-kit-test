@@ -65,6 +65,37 @@ class TaskApiControllerTest {
     }
 
     @Test
+    fun `PATCH strikethrough 작업 취소선 상태를 토글한다`() {
+        val result = mockMvc.perform(
+            post("/api/v1/tasks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"name": "취소선 작업"}""")
+        ).andReturn()
+        val id = com.jayway.jsonpath.JsonPath.read<Int>(result.response.contentAsString, "$.id")
+
+        mockMvc.perform(patch("/api/v1/tasks/$id/strikethrough"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.strikethrough").value(true))
+
+        mockMvc.perform(patch("/api/v1/tasks/$id/strikethrough"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.strikethrough").value(false))
+    }
+
+    @Test
+    fun `GET tasks 응답에 strikethrough 필드가 포함된다`() {
+        mockMvc.perform(
+            post("/api/v1/tasks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"name": "필드 확인"}""")
+        )
+
+        mockMvc.perform(get("/api/v1/tasks"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$[0].strikethrough").value(false))
+    }
+
+    @Test
     fun `DELETE completed 완료 작업을 일괄 삭제한다`() {
         mockMvc.perform(delete("/api/v1/tasks/completed"))
             .andExpect(status().isNoContent)

@@ -9,9 +9,17 @@ interface TaskRepository : JpaRepository<Task, Long> {
 
     fun findAllByOrderByDisplayOrderAsc(): List<Task>
 
+    fun findFirstByStrikethroughFalseAndCompletedFalseOrderByDisplayOrderAsc(): Task?
+
+    fun findAllByStrikethroughTrueOrderByDisplayOrderAsc(): List<Task>
+
     @Modifying
     @Query("DELETE FROM Task t WHERE t.completed = true")
     fun deleteByCompletedTrue(): Int
+
+    @Modifying
+    @Query("DELETE FROM Task t WHERE t.strikethrough = true")
+    fun deleteByStrikethroughTrue(): Int
 
     @Query("SELECT COALESCE(MAX(t.displayOrder), 0) FROM Task t")
     fun findMaxDisplayOrder(): Int

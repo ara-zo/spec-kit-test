@@ -26,6 +26,9 @@ class Task(
     @Column(name = "completed", nullable = false)
     var completed: Boolean = false,
 
+    @Column(name = "strikethrough", nullable = false)
+    var strikethrough: Boolean = false,
+
     @Column(name = "display_order", nullable = false)
     var displayOrder: Int,
 

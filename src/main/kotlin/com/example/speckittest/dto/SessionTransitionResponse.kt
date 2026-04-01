@@ -11,7 +11,9 @@ data class SessionTransitionResponse(
     val totalSeconds: Int,
     val autoStartBreak: Boolean,
     val autoStartPomodoro: Boolean,
-    val notification: NotificationInfo? = null
+    val notification: NotificationInfo? = null,
+    val strikethroughTask: TaskResponse? = null,
+    val completedTasksSummary: CompletedTasksSummary? = null
 )
 
 data class NotificationInfo(

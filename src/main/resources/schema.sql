@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS task (
     id              BIGINT AUTO_INCREMENT PRIMARY KEY,
     name            VARCHAR(255) NOT NULL,
     completed       BOOLEAN NOT NULL DEFAULT FALSE,
+    strikethrough   BOOLEAN NOT NULL DEFAULT FALSE,
     display_order   INT NOT NULL,
     created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

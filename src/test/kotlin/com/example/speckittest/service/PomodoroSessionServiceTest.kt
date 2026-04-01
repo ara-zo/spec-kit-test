@@ -8,6 +8,9 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.transaction.annotation.Transactional
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @SpringBootTest
 @Transactional
@@ -15,6 +18,9 @@ class PomodoroSessionServiceTest {
 
     @Autowired
     lateinit var service: PomodoroSessionService
+
+    @Autowired
+    lateinit var taskService: TaskService
 
     @Test
     fun `현재 세션을 조회할 수 있다`() {
@@ -99,6 +105,74 @@ class PomodoroSessionServiceTest {
         assertEquals("LONG_BREAK", response.currentMode)
         assertEquals(900, response.remainingSeconds)
         assertEquals(4, response.pomodoroCount)
+    }
+
+    // === 002: 취소선 연동 테스트 ===
+
+    @Test
+    fun `뽀모도로 완료 시 다음 미완료 작업에 취소선이 적용된다`() {
+        taskService.addTask("작업 A")
+        taskService.addTask("작업 B")
+
+        val response = service.completeSession() // POMODORO → SHORT_BREAK
+        assertNotNull(response.strikethroughTask)
+        assertEquals("작업 A", response.strikethroughTask?.name)
+        assertTrue(response.strikethroughTask?.strikethrough ?: false)
+    }
+
+    @Test
+    fun `짧은 휴식 완료 시 취소선이 적용되지 않는다`() {
+        taskService.addTask("작업 A")
+        service.completeSession() // POMODORO → SHORT_BREAK (작업 A 취소선)
+
+        val response = service.completeSession() // SHORT_BREAK → POMODORO
+        assertNull(response.strikethroughTask)
+    }
+
+    @Test
+    fun `작업이 없을 때 뽀모도로 완료해도 오류 없이 전환된다`() {
+        val response = service.completeSession()
+        assertEquals("SHORT_BREAK", response.currentMode)
+        assertNull(response.strikethroughTask)
+    }
+
+    @Test
+    fun `긴 휴식 전환 시 취소선 작업이 삭제되고 요약이 반환된다`() {
+        taskService.addTask("작업 A")
+        taskService.addTask("작업 B")
+        taskService.addTask("작업 C")
+        taskService.addTask("작업 D")
+        taskService.addTask("작업 E") // 미완료로 남을 작업
+
+        // 4사이클: P→SB→P→SB→P→SB→P→LB
+        repeat(3) {
+            service.completeSession() // POMODORO → SHORT_BREAK (취소선 적용)
+            service.completeSession() // SHORT_BREAK → POMODORO
+        }
+        // 4번째 뽀모도로 → 긴 휴식 (취소선 적용 + 삭제 + 요약)
+        val response = service.completeSession()
+        assertEquals("LONG_BREAK", response.currentMode)
+        assertNotNull(response.completedTasksSummary)
+        assertEquals(4, response.completedTasksSummary?.totalCompleted)
+        assertEquals(4, response.completedTasksSummary?.pomodoroCount)
+        assertEquals("작업 A", response.completedTasksSummary?.deletedTasks?.get(0)?.name)
+
+        // 남은 작업 확인
+        val remaining = taskService.getAllTasks()
+        assertEquals(1, remaining.size)
+        assertEquals("작업 E", remaining[0].name)
+    }
+
+    @Test
+    fun `취소선 작업이 없을 때 긴 휴식 전환해도 요약이 null이다`() {
+        // 작업 없이 4사이클 완료
+        repeat(3) {
+            service.completeSession()
+            service.completeSession()
+        }
+        val response = service.completeSession()
+        assertEquals("LONG_BREAK", response.currentMode)
+        assertNull(response.completedTasksSummary)
     }
 
     @Test

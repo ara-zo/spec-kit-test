@@ -118,6 +118,17 @@ async function completeSession() {
         }
         updateDisplay();
 
+        // 취소선 작업 UI 업데이트
+        if (data.strikethroughTask) {
+            loadTasks();
+        }
+
+        // 완료 작업 요약 모달 표시
+        if (data.completedTasksSummary) {
+            showCompletedTasksModal(data.completedTasksSummary);
+            loadTasks();
+        }
+
         // 자동 시작 처리
         const isBreak = state.currentMode === 'SHORT_BREAK' || state.currentMode === 'LONG_BREAK';
         const shouldAutoStart = (isBreak && state.autoStartBreak) || (!isBreak && state.autoStartPomodoro);
@@ -183,10 +194,13 @@ function renderTasks(tasks) {
     taskCount.textContent = tasks.length;
     tasks.forEach(task => {
         const li = document.createElement('li');
-        li.className = 'task-item' + (task.completed ? ' completed' : '');
+        let classes = 'task-item';
+        if (task.completed) classes += ' completed';
+        if (task.strikethrough) classes += ' strikethrough';
+        li.className = classes;
         li.innerHTML =
             '<input type="checkbox" class="task-checkbox" data-id="' + task.id + '"' + (task.completed ? ' checked' : '') + '>' +
-            '<span class="task-name">' + escapeHtml(task.name) + '</span>' +
+            '<span class="task-name" data-id="' + task.id + '" data-strikethrough="' + task.strikethrough + '">' + escapeHtml(task.name) + '</span>' +
             '<button class="task-delete" data-id="' + task.id + '">✕</button>';
         taskList.appendChild(li);
     });
@@ -236,6 +250,41 @@ taskList.addEventListener('click', async (e) => {
         }
     }
 });
+
+// 취소선 작업 클릭 시 토글
+taskList.addEventListener('click', async (e) => {
+    const taskName = e.target.closest('.task-name');
+    if (taskName && taskName.dataset.strikethrough === 'true') {
+        const id = taskName.dataset.id;
+        try {
+            await fetch('/api/v1/tasks/' + id + '/strikethrough', { method: 'PATCH' });
+            loadTasks();
+        } catch (e2) {
+            console.error('취소선 토글 오류:', e2);
+        }
+    }
+});
+
+// === 완료 작업 요약 모달 ===
+function showCompletedTasksModal(summary) {
+    const modal = document.getElementById('completedTasksOverlay');
+    const list = document.getElementById('completedTasksList');
+    const summaryText = document.getElementById('completedTasksSummaryText');
+
+    summaryText.textContent = summary.totalCompleted + '개 작업 완료 · 뽀모도로 ' + summary.pomodoroCount + '회';
+    list.innerHTML = '';
+    summary.deletedTasks.forEach(task => {
+        const li = document.createElement('li');
+        li.textContent = task.name;
+        list.appendChild(li);
+    });
+
+    modal.classList.add('show');
+}
+
+function closeCompletedTasksModal() {
+    document.getElementById('completedTasksOverlay').classList.remove('show');
+}
 
 clearCompletedBtn.addEventListener('click', async () => {
     try {
@@ -296,6 +345,12 @@ settingsForm.addEventListener('submit', async (e) => {
     } catch (e2) {
         console.error('설정 저장 오류:', e2);
     }
+});
+
+// === 완료 작업 모달 이벤트 ===
+document.getElementById('completedTasksCloseBtn').addEventListener('click', closeCompletedTasksModal);
+document.getElementById('completedTasksOverlay').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeCompletedTasksModal();
 });
 
 // === 초기화 ===

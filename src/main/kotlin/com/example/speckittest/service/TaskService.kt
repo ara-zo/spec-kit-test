@@ -1,8 +1,11 @@
 package com.example.speckittest.service
 
 import com.example.speckittest.domain.Task
+import com.example.speckittest.dto.CompletedTasksSummary
+import com.example.speckittest.dto.DeletedTaskInfo
 import com.example.speckittest.dto.TaskResponse
 import com.example.speckittest.repository.TaskRepository
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -11,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional
 class TaskService(
     private val taskRepository: TaskRepository
 ) {
+
+    private val log = LoggerFactory.getLogger(javaClass)
 
     fun getAllTasks(): List<TaskResponse> =
         taskRepository.findAllByOrderByDisplayOrderAsc().map { it.toResponse() }
@@ -43,6 +48,41 @@ class TaskService(
     }
 
     @Transactional
+    fun strikethroughNextTask(): TaskResponse? {
+        val task = taskRepository.findFirstByStrikethroughFalseAndCompletedFalseOrderByDisplayOrderAsc()
+            ?: return null
+        task.strikethrough = true
+        taskRepository.save(task)
+        return task.toResponse()
+    }
+
+    @Transactional
+    fun toggleStrikethrough(id: Long): TaskResponse {
+        val task = taskRepository.findById(id)
+            .orElseThrow { NoSuchElementException("작업을 찾을 수 없습니다: id=$id") }
+        task.strikethrough = !task.strikethrough
+        taskRepository.save(task)
+        return task.toResponse()
+    }
+
+    @Transactional
+    fun deleteStrikethroughTasks(pomodoroCount: Int): CompletedTasksSummary? {
+        val strikethroughTasks = taskRepository.findAllByStrikethroughTrueOrderByDisplayOrderAsc()
+        if (strikethroughTasks.isEmpty()) return null
+
+        val deletedTaskInfos = strikethroughTasks.map { DeletedTaskInfo(name = it.name, displayOrder = it.displayOrder) }
+        taskRepository.deleteByStrikethroughTrue()
+
+        log.info("취소선 작업 자동 삭제: {}개, 뽀모도로 {}회", deletedTaskInfos.size, pomodoroCount)
+
+        return CompletedTasksSummary(
+            deletedTasks = deletedTaskInfos,
+            totalCompleted = deletedTaskInfos.size,
+            pomodoroCount = pomodoroCount
+        )
+    }
+
+    @Transactional
     fun deleteCompletedTasks() {
         taskRepository.deleteByCompletedTrue()
     }
@@ -51,6 +91,7 @@ class TaskService(
         id = id,
         name = name,
         completed = completed,
+        strikethrough = strikethrough,
         displayOrder = displayOrder
     )
 }

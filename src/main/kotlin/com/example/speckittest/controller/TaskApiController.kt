@@ -32,6 +32,10 @@ class TaskApiController(
     fun toggleTask(@PathVariable id: Long): ResponseEntity<TaskResponse> =
         ResponseEntity.ok(taskService.toggleTask(id))
 
+    @PatchMapping("/{id}/strikethrough")
+    fun toggleStrikethrough(@PathVariable id: Long): ResponseEntity<TaskResponse> =
+        ResponseEntity.ok(taskService.toggleStrikethrough(id))
+
     @DeleteMapping("/{id}")
     fun deleteTask(@PathVariable id: Long): ResponseEntity<Void> {
         taskService.deleteTask(id)
